@@ -9,17 +9,17 @@
         /* --- ESTILOS GENERALES --- */
         body {
             margin: 0;
-            overflow: hidden; /* Evita scroll en móvil */
+            overflow: hidden; /* Evita scroll en la página general */
             font-family: 'Quicksand', sans-serif;
             background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #feada6 100%);
-            height: 100vh; /* Altura fija para evitar rebotes en iOS */
+            height: 100vh;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             color: #d6336c;
             position: relative;
-            user-select: none; /* Evita que seleccione texto al tocar mucho */
+            user-select: none;
         }
 
         /* Fondo de corazones */
@@ -37,14 +37,20 @@
             100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
         }
 
-        /* Paneles de Vidrio (Glassmorphism) */
+        /* Paneles de Vidrio (CORREGIDO PARA SCROLL) */
         .glass-panel {
             background: rgba(255, 255, 255, 0.85);
             backdrop-filter: blur(12px);
-            padding: 30px;
+            padding: 20px 30px; /* Un poco menos de padding vertical */
             border-radius: 30px;
             box-shadow: 0 15px 35px rgba(0,0,0,0.2);
-            width: 85%; max-width: 500px; /* Un poco más angosto para móviles */
+            width: 85%; max-width: 500px;
+            
+            /* --- MAGIA DEL SCROLL --- */
+            max-height: 80vh; /* Nunca será más alto que el 80% de la pantalla */
+            overflow-y: auto; /* Permite scroll si el contenido es largo */
+            /* ------------------------ */
+
             text-align: center;
             position: relative; z-index: 20;
             display: none;
@@ -53,7 +59,18 @@
             animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
             border: 1px solid rgba(255,255,255,0.4);
         }
+        
+        /* Estilo bonito para la barra de scroll */
+        .glass-panel::-webkit-scrollbar { width: 6px; }
+        .glass-panel::-webkit-scrollbar-thumb { background-color: rgba(255, 77, 109, 0.3); border-radius: 10px; }
+        
         .active-panel { display: flex; }
+
+        /* Ajuste específico para la pantalla de pregunta para que el botón tenga espacio */
+        #screen-proposal {
+            min-height: 450px; /* Asegura espacio para que el botón salte */
+            justify-content: center;
+        }
 
         @keyframes popIn { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
 
@@ -66,14 +83,20 @@
             padding: 12px 25px; border: none; border-radius: 50px; cursor: pointer;
             margin: 10px; transition: all 0.2s; outline: none;
             box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-            -webkit-tap-highlight-color: transparent; /* Quita el flash azul en móvil */
+            -webkit-tap-highlight-color: transparent;
         }
         .btn-yes { background: linear-gradient(45deg, #ff4d6d, #ff8fa3); color: white; }
         .btn-yes:active { transform: scale(0.95); }
         .btn-yes:disabled { background: #ccc; cursor: not-allowed; transform: none; box-shadow: none; }
-        .btn-no { background: #e9ecef; color: #555; position: relative; transition: top 0.1s, left 0.1s; }
+        
+        .btn-no { 
+            background: #e9ecef; color: #555; 
+            position: absolute; /* Importante para el movimiento */
+            transition: top 0.1s, left 0.1s; 
+            z-index: 50; /* Siempre encima */
+        }
 
-        /* Matemáticas Mejoradas */
+        /* Matemáticas */
         .math-equation { 
             font-family: 'Times New Roman', serif; 
             font-size: 1.3rem; 
@@ -83,10 +106,12 @@
             background: rgba(255,255,255,0.5);
             padding: 15px;
             border-radius: 10px;
+            max-width: 100%;
+            overflow-x: auto; /* Por si la ecuación es muy larga en pantallas minis */
         }
 
-        /* Constelación y Timeline */
-        .constellation-img { width: 100%; border-radius: 15px; border: 4px solid #fff; box-shadow: 0 5px 15px rgba(0,0,0,0.1); margin: 15px 0; }
+        /* Imagen y Timeline */
+        .constellation-img { width: 100%; height: auto; border-radius: 15px; border: 4px solid #fff; box-shadow: 0 5px 15px rgba(0,0,0,0.1); margin: 15px 0; }
         .timeline { text-align: left; border-left: 3px solid #ffb3c1; padding-left: 20px; margin: 20px 0; width: 100%; box-sizing: border-box; }
         .timeline-item { margin-bottom: 25px; position: relative; }
         .timeline-item::before {
@@ -97,8 +122,8 @@
 
         /* Mensaje Hora */
         .time-msg {
-            position: fixed; bottom: 20px; width: 100%; text-align: center;
-            font-size: 0.85rem; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.3); z-index: 50;
+            position: fixed; bottom: 10px; width: 100%; text-align: center;
+            font-size: 0.8rem; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.3); z-index: 50;
         }
 
         /* Easter Egg Toast */
@@ -177,8 +202,8 @@
             Mi corazón ha latido <span id="beats" style="font-weight:bold; font-size:1.2rem;">0</span> veces esperando este momento…
         </p>
 
-        <div style="margin-top: 10px; height: 120px; position: relative; width: 100%;">
-            <button class="btn btn-yes" onclick="goToCards()">¡SÍ, ACEPTO!</button>
+        <div style="margin-top: 10px; height: 150px; position: relative; width: 100%;">
+            <button class="btn btn-yes" onclick="goToCards()" style="position: relative; z-index: 10;">¡SÍ, ACEPTO!</button>
             <button class="btn btn-no" id="noBtn" onclick="triggerMathMode()">No</button>
         </div>
     </div>
@@ -196,9 +221,9 @@
 
     <div class="glass-panel" id="screen-cards">
         <div class="progress" id="cardCounter">RAZÓN 1 DE 14</div>
-        <div id="cardContent" style="min-height: 200px; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+        <div id="cardContent" style="width: 100%;">
             </div>
-        <button class="btn btn-yes" id="nextCardBtn" onclick="nextCard()">Siguiente ❤️</button>
+        <button class="btn btn-yes" id="nextCardBtn" onclick="nextCard()" style="margin-top: 20px;">Siguiente ❤️</button>
     </div>
 
     <div class="finale-fullscreen" id="screen-final">

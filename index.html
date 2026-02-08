@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Para Sofía ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- ESTILOS GENERALES --- */
+        body {
+            margin: 0;
+            overflow: hidden; /* Evita scroll en móvil */
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #feada6 100%);
+            height: 100vh; /* Altura fija para evitar rebotes en iOS */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #d6336c;
+            position: relative;
+            user-select: none; /* Evita que seleccione texto al tocar mucho */
+        }
+
+        /* Fondo de corazones */
+        .bg-hearts {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 0;
+        }
+        .bg-heart {
+            position: absolute; color: rgba(255, 255, 255, 0.4); font-size: 20px;
+            animation: floatUp 10s linear infinite; bottom: -50px;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            20% { opacity: 0.8; }
+            100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Paneles de Vidrio (Glassmorphism) */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            padding: 30px;
+            border-radius: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            width: 85%; max-width: 500px; /* Un poco más angosto para móviles */
+            text-align: center;
+            position: relative; z-index: 20;
+            display: none;
+            flex-direction: column; align-items: center;
+            margin: auto;
+            animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid rgba(255,255,255,0.4);
+        }
+        .active-panel { display: flex; }
+
+        @keyframes popIn { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+
+        h1 { font-family: 'Pacifico', cursive; font-size: 2rem; margin: 10px 0; color: #ff4d6d; }
+        p { font-size: 1.1rem; line-height: 1.5; color: #555; margin-bottom: 20px; }
+
+        /* Botones */
+        .btn {
+            font-family: 'Quicksand', sans-serif; font-weight: 700; font-size: 1.1rem;
+            padding: 12px 25px; border: none; border-radius: 50px; cursor: pointer;
+            margin: 10px; transition: all 0.2s; outline: none;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            -webkit-tap-highlight-color: transparent; /* Quita el flash azul en móvil */
+        }
+        .btn-yes { background: linear-gradient(45deg, #ff4d6d, #ff8fa3); color: white; }
+        .btn-yes:active { transform: scale(0.95); }
+        .btn-yes:disabled { background: #ccc; cursor: not-allowed; transform: none; box-shadow: none; }
+        .btn-no { background: #e9ecef; color: #555; position: relative; transition: top 0.1s, left 0.1s; }
+
+        /* Matemáticas Mejoradas */
+        .math-equation { 
+            font-family: 'Times New Roman', serif; 
+            font-size: 1.3rem; 
+            font-style: italic; 
+            margin-bottom: 20px;
+            color: #333;
+            background: rgba(255,255,255,0.5);
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        /* Constelación y Timeline */
+        .constellation-img { width: 100%; border-radius: 15px; border: 4px solid #fff; box-shadow: 0 5px 15px rgba(0,0,0,0.1); margin: 15px 0; }
+        .timeline { text-align: left; border-left: 3px solid #ffb3c1; padding-left: 20px; margin: 20px 0; width: 100%; box-sizing: border-box; }
+        .timeline-item { margin-bottom: 25px; position: relative; }
+        .timeline-item::before {
+            content: '🌻'; position: absolute; left: -34px; top: 0; font-size: 1.2rem;
+            background: #fff; border-radius: 50%; padding: 2px; border: 1px solid #ffb3c1;
+        }
+        .t-date { color: #ff4d6d; font-weight: bold; font-size: 0.9rem; display: block; }
+
+        /* Mensaje Hora */
+        .time-msg {
+            position: fixed; bottom: 20px; width: 100%; text-align: center;
+            font-size: 0.85rem; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.3); z-index: 50;
+        }
+
+        /* Easter Egg Toast */
+        .easter-toast {
+            position: fixed; top: 30px; left: 50%; transform: translateX(-50%);
+            background: #fff; padding: 10px 20px; border-radius: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2); z-index: 200;
+            animation: slideDown 0.5s; font-weight: bold; width: 80%; text-align: center;
+        }
+        @keyframes slideDown { from { top: -50px; } to { top: 30px; } }
+
+        /* Idiomas Flotantes */
+        #floating-languages-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 5; 
+            overflow: hidden;
+        }
+        .lang-text {
+            position: absolute; 
+            color: rgba(214, 51, 108, 0.4); 
+            font-weight: bold;
+            font-size: 1.1rem; 
+            animation: floatUpLang 12s linear forwards; 
+            white-space: nowrap;
+            text-shadow: 0 1px 2px rgba(255,255,255,0.5);
+        }
+        @keyframes floatUpLang {
+            0% { transform: translateY(110vh) scale(0.8); opacity: 0; }
+            10% { opacity: 0.8; }
+            90% { opacity: 0.8; }
+            100% { transform: translateY(-10vh) scale(1.1); opacity: 0; }
+        }
+
+        /* Final */
+        .finale-fullscreen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle, #ffe6e6 0%, #ffc3a0 100%);
+            z-index: 100; display: none; flex-direction: column;
+            justify-content: center; align-items: center;
+        }
+        .seal-btn {
+            font-size: 80px; background: none; border: none; cursor: pointer;
+            animation: pulse 1.5s infinite; filter: drop-shadow(0 0 10px rgba(255,77,109,0.5));
+            transition: transform 0.5s; -webkit-tap-highlight-color: transparent;
+        }
+        .seal-btn:active { transform: scale(0.9); }
+        .hidden-promise {
+            font-family: 'Pacifico', cursive; font-size: 2rem; color: #d6336c;
+            opacity: 0; transition: opacity 2s; margin-top: 20px; text-align: center; padding: 0 20px;
+        }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+
+    </style>
+</head>
+<body>
+    <audio id="bgMusic" loop>
+        <source src="piano.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="bg-hearts" id="bgHearts"></div>
+    <div id="floating-languages-container"></div>
+
+    <div class="glass-panel active-panel" id="screen-intro">
+        <h2>Para la mujer de mi vida:</h2>
+        <h1>Sofía Guadalupe Lora Koo</h1>
+        <p>He preparado algo especial. Sube el volumen... ❤️</p>
+        <button class="btn btn-yes" onclick="startExperience()">Comenzar</button>
+    </div>
+
+    <div class="glass-panel" id="screen-proposal">
+        <h1>Mi amor...</h1>
+        <p>Tengo una pregunta que me hace vibrar el corazón...</p>
+        <p style="font-weight: bold; font-size: 1.4rem;">¿Quieres ser mi San Valentín?</p>
+        
+        <p style="font-size:0.9rem; color:#d6336c; margin-top: -10px; margin-bottom: 20px;">
+            Mi corazón ha latido <span id="beats" style="font-weight:bold; font-size:1.2rem;">0</span> veces esperando este momento…
+        </p>
+
+        <div style="margin-top: 10px; height: 120px; position: relative; width: 100%;">
+            <button class="btn btn-yes" onclick="goToCards()">¡SÍ, ACEPTO!</button>
+            <button class="btn btn-no" id="noBtn" onclick="triggerMathMode()">No</button>
+        </div>
+    </div>
+
+    <div class="glass-panel" id="screen-math">
+        <h2 style="color: #555;">Calculando error...</h2>
+        
+        <div class="math-equation">
+            &int;<sub>-&infin;</sub><sup>&infin;</sup> e<sup>-(x&sup2;+y&sup2;)</sup> &cdot; (x&sup2;+y&sup2;-1)&sup3; dx dy = &hearts;
+        </div>
+
+        <p>Analizando probabilidades... Resultado: IMPOSIBLE.</p>
+        <button class="btn btn-yes" onclick="resetProposal()">Intentar de nuevo</button>
+    </div>
+
+    <div class="glass-panel" id="screen-cards">
+        <div class="progress" id="cardCounter">RAZÓN 1 DE 14</div>
+        <div id="cardContent" style="min-height: 200px; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+            </div>
+        <button class="btn btn-yes" id="nextCardBtn" onclick="nextCard()">Siguiente ❤️</button>
+    </div>
+
+    <div class="finale-fullscreen" id="screen-final">
+        <div style="z-index: 200; text-align: center;">
+            <p style="font-size: 1.5rem; color: #d6336c; font-weight: bold; margin-bottom: 30px;">Haz clic para sellar este momento</p>
+            <button class="seal-btn" onclick="sealPromise(this)">❤️</button>
+            <div class="hidden-promise" id="finalPromise">“Prometo elegirte todos los días.”</div>
+        </div>
+    </div>
+
+    <div class="time-msg" id="timeMessage"></div>
+
+    <script>
+        // --- TEXTOS ---
+        const cartas = [
+            "1. Porque iluminas mis días. No importa cuán oscuro esté el cielo o cuán pesado haya sido el día, verte sonreír es como ver salir el sol. Tienes esa capacidad mágica de transformar cualquier momento ordinario en un recuerdo que quiero guardar para siempre.",
+            "2. Por tu forma de ver el mundo. Admiro profundamente cómo analizas las cosas, esa inteligencia que tienes para resolver problemas y esa sensibilidad para notar detalles que nadie más ve. Me enseñas algo nuevo cada día.",
+            "3. Porque me haces reír hasta llorar. Contigo la vida es más ligera. Esas pláticas de madrugada, nuestros chistes locales y esa risa tuya que es mi melodía favorita. Gracias por tanta alegría.",
+            "4. Por la paz que me das. En tus abrazos encuentro el silencio que mi mente necesita. Eres mi refugio seguro, mi lugar de calma en medio de cualquier tormenta.",
+            // CARTA 5 (BLOQUEO TEMPORAL)
+            "5. Me enamoré de ti tan fuerte que todavía no entiendo cómo mi corazón no estalló ese día. Me enamoré de ti por tu forma de mirarme, como si mis defectos no existieran. Me enamoré de ti por tu risa, porque cada vez que la escucho siento que el mundo se acomoda. Me enamoré de ti por tu ternura escondida, esa que pocos ven pero que yo siempre sentí. Me enamoré de ti por tu forma de cuidarme sin decirlo, por tus detalles que parecen pequeños pero pesan como enormes. Me enamoré de ti por tu paciencia, incluso cuando yo no sabía cómo quererme. Me enamoré de ti por tu forma de abrazar, porque en tus brazos entendí lo que es sentirse en casa. Me enamoré de ti por tu alma, por todo lo que eres, por todo lo que das sin pedir nada. Me enamoré de ti tantas veces que perdí la cuenta... y aun así, cada día encuentro una razón más para volver a enamorarme de ti.❤️",
+            "6. ¿Leíste bien la anterior? Porque es verdad. Quiero que vuelvas a leer ese 'Sí' y esa carta una y otra vez. Porque cada palabra es una promesa. Te amo con esa intensidad, hoy y siempre.",
+            "7. Como la música que suena de fondo, llegaste para darle armonía a mi vida. Cada nota de nuestra historia compone la canción más bonita que he escuchado jamás. (Escucha el piano... es para ti).",
+            // CARTA 8 (CONSTELACIÓN)
+            "8. Bajo esta misma estrella ✨. Así se veía el cielo el 8 de Febrero a las 2:00 PM. Aunque fuera de día, el universo se alineó para nosotros. <br><img src='noche.PNG' class='constellation-img'>",
+            "9. Porque eres mi equipo favorito. Me encanta saber que no camino solo, que tengo a mi lado a una mujer fuerte, decidida y maravillosa con la que puedo construir un imperio o simplemente ver una película.",
+            "10. Porque me impulsas a mis metas. Tu apoyo es mi motor. Creer en mí cuando yo dudo es el regalo más grande que me das. Quiero verte cumplir todos tus sueños y estar ahí aplaudiendo en primera fila.",
+            "11. Por todos los recuerdos juntos. Desde el primer día hasta hoy. Cada foto, cada boleto guardado, cada mensaje... son testigos de esta historia que apenas está comenzando.",
+            "12. Porque confío en ti ciegamente. Eres mi confidente, mi mejor amiga y mi amor. Sé que mi corazón está en las mejores manos del mundo: las tuyas.",
+            "13. Porque eres única en el universo. No hay nadie como tú, Sofía. Con tus virtudes, tus manías y tu esencia. Eres la obra de arte más bonita que la vida me ha permitido admirar.",
+            // CARTA 14 (TIMELINE)
+            "14. Por nuestra historia... <div class='timeline'><div class='timeline-item'><span class='t-date'>8 de Junio, 2023</span>Nuestro Aniversario ❤️</div><div class='timeline-item'><span class='t-date'>11 de Enero, 2024</span>Tú sabes qué pasó ahí... 🔥</div><div class='timeline-item'><span class='t-date'>14 de Febrero, 2024</span>Nuestro San Valentín.</div><div class='timeline-item'><span class='t-date'>21 de Marzo & 21 Sept</span>Flores amarillas para ti 🌻</div><div class='timeline-item'><span class='t-date'>Hoy</span>Te elijo otra vez.</div></div>"
+        ];
+
+        // --- LOS 100 IDIOMAS ---
+        const idiomas = [
+            "Español – Te amo", "Francés – Je t’aime", "Italiano – Ti amo", "Portugués – Eu te amo", "Rumano – Te iubesc", 
+            "Inglés – I love you", "Alemán – Ich liebe dich", "Holandés – Ik hou van jou", "Sueco – Jag älskar dig", 
+            "Danés – Jeg elsker dig", "Noruego – Jeg elsker deg", "Finés – Rakastan sinua", "Islandés – Ég elska þig", 
+            "Polaco – Kocham cię", "Ruso – Я тебя люблю", "Checo – Miluji tě", "Eslovaco – Ľúbim ťa", "Búlgaro – Обичам те", 
+            "Griego – Σ’ αγαπώ", "Maltés – Inħobbok", "Japonés – 愛してる", "Chino – 我爱你", "Coreano – 사랑해", 
+            "Vietnamita – Anh yêu em", "Camboyano – ខ្ញុំស្រឡាញ់អ្នក", "Tailandés – ฉันรักคุณ", "Laosiano – ຂ້າພະເຈົ້າຮັກເຈົ້າ", 
+            "Filipino – Mahal kita", "Malayo – Saya cinta padamu", "Indonesio – Aku cinta kamu", "Hindi – मैं तुमसे प्यार करता हूँ", 
+            "Bengalí – আমি তোমায় ভালোবাসি", "Urdu – میں تم سے محبت کرتا ہوں", "Tamil – நான் உன்னை காதலிக்கிறேன்", 
+            "Telugu – నేను నిన్ను ప్రేమిస్తున్నాను", "Marathi – मी तुझ्यावर प्रेम करतो", "Gujaratí – હું તને પ્રેમ કરું છું", 
+            "Punjabi – ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ", "Sinhala – මම ඔයාට ආදරෙයි", "Nepalí – म तिमीलाई माया गर्छु", "Árabe – أحبك", 
+            "Hebreo – אני אוהב אותך", "Persa – دوستت دارم", "Turco – Seni seviyorum", "Kurdo – Ez hej te dikim", 
+            "Amárico – እወድሃለሁ", "Tigrinya – ይፈትዎልኩም", "Pastún – زه تا سره مينه لرم", "Somalí – Waan ku jeclahay", 
+            "Bereber – A nk x lefhekm", "Suajili – Nakupenda", "Yoruba – Mo nifẹ rẹ", "Igbo – A hụrụ m gị n’anya", 
+            "Hausa – Ina son ku", "Shona – Ndinokuda", "Kinyarwanda – Ndagukunda", "Wolof – Nopp naa la", "Lingala – Nalingi yo", 
+            "Twi – Me dɔ wo", "Zulu – Ngiyakuthanda", "Quechua – Kuyayki", "Náhuatl – Nimitztlazohtla", "Guaraní – Rohayhu", 
+            "Mapudungun – Ineyyafimi", "Aimara – Munakuy", "Inuktitut – Asavakkit", "Hawaiano – Aloha wau ia ’oe", 
+            "Maorí – Aroha au ki a koe", "Samoano – Ou te alofa ia te oe", "Chamorro – Hu guaiya hao", "Gaélico Escocés – Tha gaol agam ort", 
+            "Galés – Rwy’n dy garu di", "Bretón – Me az kar", "Catalán – T’estimo", "Euskera – Maite zaitut", "Albanés – Të dua", 
+            "Armenio – Ես քեզ սիրում եմ", "Georgiano – მე შენ მიყვარხარ", "Bosnio – Volim te", "Macedonio – Те сакам", 
+            "Birmano – ချစ်တယ်", "Lao – ຂ້ອຍຮັກເຈົ້າ", "Javanés – Aku tresna sampeyan", "Mongol – Би чамд хайртай", 
+            "Uzbeco – Men seni sevaman", "Kazajo – Мен сені сүйемін", "Azerbaiyano – Mən səni sevirəm", "Tayiko – Ман туро дӯст медорам", 
+            "Kirguís – Мен сени жакшы көрөм", "Tahitiano – Ua here vau ia oe", "Malgache – Tiako ianao", 
+            "Maldivo – މީހަހާ ހަތްތަކަށްވެސްދާނެ", "Luxemburgués – Ech hun dech gaer", "Latín – Te amo", 
+            "Esperanto – Mi amas vin", "Gaélico Irlandés – Taim i’ ngra leat", "Bislama – Mi lavem yu", "Xhosa – Ndiyakuthanda", 
+            "Sesotho – Kea u rata"
+        ];
+
+        // --- LÓGICA ---
+        let currentCard = 0;
+        let easterEggBuffer = "";
+        let beats = 0;
+        let beatInterval;
+        let langInterval;
+
+        function startExperience() {
+            document.getElementById('bgMusic').play().catch(e => console.log("Audio requiere click"));
+            switchScreen('screen-intro', 'screen-proposal');
+            setHourMessage();
+            
+            if (beatInterval) clearInterval(beatInterval);
+            beatInterval = setInterval(() => {
+                beats++;
+                const el = document.getElementById('beats');
+                if(el) el.innerText = beats;
+            }, 80);
+        }
+
+        function switchScreen(from, to) {
+            document.getElementById(from).classList.remove('active-panel');
+            setTimeout(() => {
+                document.getElementById(to).classList.add('active-panel');
+            }, 100);
+        }
+
+        function triggerMathMode() {
+            if(navigator.vibrate) navigator.vibrate([500, 100, 500, 100, 1000]);
+            switchScreen('screen-proposal', 'screen-math');
+        }
+
+        function resetProposal() {
+            switchScreen('screen-math', 'screen-proposal');
+            moveNoBtn();
+        }
+
+        const noBtn = document.getElementById('noBtn');
+        
+        // FUNCIÓN MEJORADA PARA MOVER EL BOTÓN (MOBILE FRIENDLY)
+        function moveNoBtn() {
+            const panel = document.getElementById('screen-proposal');
+            const rect = panel.getBoundingClientRect();
+            const btnRect = noBtn.getBoundingClientRect();
+            
+            // Calculamos límites seguros
+            const maxX = rect.width - btnRect.width - 20;
+            const maxY = rect.height - btnRect.height - 20;
+
+            const x = Math.random() * maxX;
+            const y = Math.random() * maxY;
+            
+            noBtn.style.position = 'absolute';
+            noBtn.style.left = `${Math.max(10, x)}px`;
+            noBtn.style.top = `${Math.max(10, y)}px`;
+        }
+        
+        // EVENTOS PARA HACER IMPOSIBLE EL CLIC EN MÓVIL Y PC
+        noBtn.addEventListener('mouseover', moveNoBtn);
+        noBtn.addEventListener('click', moveNoBtn);
+        noBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault(); // Evita que se registre el toque
+            moveNoBtn();
+        });
+
+        function goToCards() {
+            clearInterval(beatInterval);
+            switchScreen('screen-proposal', 'screen-cards');
+            updateCard();
+            startFloatingLanguages(600); // Iniciar lluvia suave
+        }
+
+        function startFloatingLanguages(speed) {
+            const container = document.getElementById('floating-languages-container');
+            if(langInterval) clearInterval(langInterval);
+            
+            langInterval = setInterval(() => {
+                const el = document.createElement('div');
+                el.className = 'lang-text';
+                el.innerText = idiomas[Math.floor(Math.random() * idiomas.length)];
+                
+                el.style.left = Math.random() * 90 + 5 + '%';
+                el.style.fontSize = (Math.random() * 0.5 + 0.8) + 'rem'; 
+                el.style.animationDuration = (Math.random() * 5 + 8) + 's';
+                
+                container.appendChild(el);
+                setTimeout(() => el.remove(), 12000);
+            }, speed);
+        }
+
+        function nextCard() {
+            // BLOQUEO CARTA 5
+            if (currentCard === 3) { 
+                const btn = document.getElementById('nextCardBtn');
+                btn.innerText = "Desbloqueando carta secreta... 🔒";
+                btn.disabled = true;
+                
+                setTimeout(() => {
+                    btn.innerText = "Siguiente ❤️";
+                    btn.disabled = false;
+                    currentCard++;
+                    
+                    const content = document.getElementById('cardContent');
+                    content.style.opacity = 0;
+                    setTimeout(() => {
+                        updateCard();
+                        content.style.opacity = 1;
+                        if(navigator.vibrate) navigator.vibrate(200);
+                    }, 300);
+                }, 3000);
+                return;
+            }
+
+            if (currentCard < cartas.length - 1) {
+                currentCard++;
+                const content = document.getElementById('cardContent');
+                content.style.opacity = 0;
+                setTimeout(() => {
+                    updateCard();
+                    content.style.opacity = 1;
+                }, 300);
+            } else {
+                launchFinale();
+            }
+        }
+
+        function updateCard() {
+            document.getElementById('cardCounter').innerText = `RAZÓN ${currentCard + 1} DE 14`;
+            let extraStyle = "";
+            if(currentCard === 4) {
+                extraStyle = "background: rgba(255, 77, 109, 0.1); padding: 15px; border-radius: 15px; border: 1px dashed #ff4d6d;";
+            }
+            document.getElementById('cardContent').innerHTML = `<p style="font-size: 1.1rem; ${extraStyle}">${cartas[currentCard]}</p>`;
+        }
+
+        function launchFinale() {
+            document.getElementById('screen-cards').classList.remove('active-panel');
+            const finalScreen = document.getElementById('screen-final');
+            finalScreen.style.display = 'flex';
+            
+            startFloatingLanguages(150); // Lluvia intensa
+        }
+
+        function sealPromise(btn) {
+            btn.style.animation = 'none';
+            btn.innerText = '🔒';
+            if(navigator.vibrate) navigator.vibrate(200);
+            document.getElementById('finalPromise').style.opacity = 1;
+        }
+
+        // --- EASTER EGGS ---
+        const secretCodes = {
+            'teamo': '¡Y yo a ti más! ❤️',
+            'sofia': 'La niña más bonita del mundo 🌎',
+            'guapa': '¿Quién? ¿Tú? ¡Obvio! 😘',
+            '11enero': 'Inolvidable... 🔥',
+            'flores': 'Amarillas, como te gustan 🌻',
+            'febrero': 'Nuestro mes 💘',
+            '8junio': 'El mejor día del año 📅',
+            'corazon': 'Tuyo, siempre tuyo ❤️',
+            'siempre': 'Promesa de meñique 🤞',
+            'boda': 'No me tientes... 💍'
+        };
+
+        document.addEventListener('keydown', (e) => {
+            easterEggBuffer += e.key.toLowerCase();
+            if(easterEggBuffer.length > 20) easterEggBuffer = easterEggBuffer.slice(-20);
+            
+            for(let code in secretCodes) {
+                if(easterEggBuffer.endsWith(code)) {
+                    showToast(secretCodes[code]);
+                    easterEggBuffer = "";
+                }
+            }
+        });
+
+        function showToast(msg) {
+            const toast = document.createElement('div');
+            toast.className = 'easter-toast';
+            toast.innerText = msg;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        const heartContainer = document.getElementById('bgHearts');
+        for(let i=0; i<30; i++) {
+            const heart = document.createElement('div');
+            heart.className = 'bg-heart';
+            heart.innerText = '❤️';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.animationDuration = (Math.random() * 5 + 5) + 's';
+            heart.style.fontSize = (Math.random() * 20 + 10) + 'px';
+            heartContainer.appendChild(heart);
+        }
+
+        function setHourMessage() {
+            const h = new Date().getHours();
+            const msgs = [
+                "Buenas noches mi amor 🌙", "Soñando contigo...", "¿Sigues despierta? Te amo", "Eres mi desvelo favorito",
+                "Ya casi amanece...", "Buenos días sol ☀️", "A despertar bonita", "Que tengas lindo día",
+                "Desayuna rico ☕", "Éxito hoy amor", "Te extraño", "Ya casi hora de comer",
+                "Provecho mi vida", "Pensando en ti", "Linda tarde", "¿Un café?",
+                "Ya te quiero ver", "Falta poco para la noche", "Atardecer contigo...", "Cena rico 🌮",
+                "Ya a descansar", "Linda noche", "Gracias por leer esto antes de dormir", "A dormir... te amo"
+            ];
+            document.getElementById('timeMessage').innerText = msgs[h] || "Te amo a todas horas";
+        }
+    </script>
+</body>
+</html>
